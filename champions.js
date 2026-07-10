@@ -1,8 +1,11 @@
-// Mobalytics.gg HIGH ELO Tier List baz alinarak hazirlanmis sampiyon havuzu.
+// Mobalytics.gg HIGH ELO Tier List baz alinarak hazirlanmis YEDEK sampiyon havuzu.
+// Bu dosya sadece "canli veri" (/api/champions) erisilemedigi durumlarda kullanilir.
+// Canli veri, ayri bir Cloudflare Worker tarafindan 12 saatte bir mobalytics.gg taranarak
+// KV'ye yazilir ve site acilista onu kullanmaya calisir (bkz. index.html + worker/updater.js).
+//
 // Her sampiyon {name, tier} seklinde. tier: "S" | "A" | "B"
-// Her koridor+rol icin ilgili tier listesindeki (S, A, B) TUM sampiyonlar dahil edilir.
-// Olasilik: S=%60 A=%30 B=%10 - sadece havuzda MEVCUT olan tier'lar arasinda normalize edilir
-// (ornegin sadece A+B varsa oran %75 / %25 olur, sadece A varsa %100 olur).
+// Olasilik: S=%45 A=%30 B=%25 - sadece havuzda MEVCUT olan tier'lar arasinda normalize edilir
+// (ornegin sadece A+B varsa oran %54.5 / %45.5 olur, sadece A varsa %100 olur).
 
 const TYPES_BY_LANE = {
   TOP: ["AD", "AP", "TANK"],
@@ -102,7 +105,7 @@ const CHAMPION_POOL = {
 };
 
 // Tier agirliklari - havuzda MEVCUT olan tier'lar arasinda normalize edilir
-const TIER_BASE_WEIGHT = { S: 60, A: 30, B: 10 };
+const TIER_BASE_WEIGHT = { S: 45, A: 30, B: 25 };
 
 // weightedPool: [{name, tier, weight}] - weight'lerin toplami 1'dir
 function buildWeightedPool(pool) {

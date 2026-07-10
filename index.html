@@ -62,6 +62,13 @@
     background-clip:text;
     color:transparent;
   }
+  .freshness-note{
+    margin-top:6px;
+    font-size:10.5px;
+    letter-spacing:.04em;
+    color:var(--text-dim);
+    min-height:14px;
+  }
   .panel{
     width:100%;
     background:linear-gradient(180deg, var(--panel), #0d1620);
@@ -179,23 +186,90 @@
   .field-block:first-child{margin-top:0;}
 
   /* --- Cark --- */
+  @keyframes haloPulse{
+    0%,100%{ opacity:.55; transform:translate(-50%,-50%) scale(1); }
+    50%{ opacity:.9; transform:translate(-50%,-50%) scale(1.08); }
+  }
+  @keyframes hubGlow{
+    0%,100%{ box-shadow:0 0 0 3px #070a10, 0 0 18px 4px rgba(200,170,110,.55); }
+    50%{ box-shadow:0 0 0 3px #070a10, 0 0 30px 10px rgba(10,200,185,.55); }
+  }
+  @keyframes pointerPulse{
+    0%,100%{ filter:drop-shadow(0 0 4px rgba(240,230,210,.6)) drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+    50%{ filter:drop-shadow(0 0 14px rgba(10,200,185,.9)) drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+  }
+  @keyframes ringRotate{
+    from{ transform:translate(-50%,-50%) rotate(0deg); }
+    to{ transform:translate(-50%,-50%) rotate(360deg); }
+  }
+  @keyframes flashRing{
+    0%{ opacity:.9; transform:translate(-50%,-50%) scale(.3); }
+    100%{ opacity:0; transform:translate(-50%,-50%) scale(1.9); }
+  }
+  @keyframes confettiFall{
+    0%{ transform:translate(0,0) rotate(0deg); opacity:1; }
+    100%{ transform:translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity:0; }
+  }
+  @keyframes portraitPop{
+    0%{ transform:scale(.4) rotate(-8deg); opacity:0; }
+    60%{ transform:scale(1.08) rotate(2deg); opacity:1; }
+    100%{ transform:scale(1) rotate(0deg); opacity:1; }
+  }
+
   .wheel-wrap{
     position:relative;
     width:300px;
     height:300px;
-    margin:6px auto 0;
+    margin:10px auto 0;
+  }
+  .wheel-halo{
+    position:absolute;
+    top:50%; left:50%;
+    width:112%; height:112%;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(10,200,185,.35), rgba(200,170,110,.18) 55%, transparent 75%);
+    filter:blur(14px);
+    animation:haloPulse 3.2s ease-in-out infinite;
+    z-index:0;
+    pointer-events:none;
+  }
+  .wheel-deco-ring{
+    position:absolute;
+    top:50%; left:50%;
+    width:108%; height:108%;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    border:1px dashed rgba(200,170,110,.35);
+    z-index:1;
+    pointer-events:none;
+    animation:ringRotate 40s linear infinite;
   }
   .pointer{
     position:absolute;
-    top:-6px;
+    top:-10px;
     left:50%;
     transform:translateX(-50%);
-    width:0; height:0;
-    border-left:14px solid transparent;
-    border-right:14px solid transparent;
-    border-top:22px solid var(--gold);
-    filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));
-    z-index:5;
+    width:26px; height:34px;
+    z-index:6;
+    animation:pointerPulse 1.8s ease-in-out infinite;
+  }
+  .pointer::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(160deg,#f0e6d2,var(--gold) 55%,#8a6f3a);
+    clip-path:polygon(50% 100%, 0% 30%, 20% 0%, 80% 0%, 100% 30%);
+  }
+  .pointer::after{
+    content:"";
+    position:absolute;
+    top:6px; left:50%;
+    width:8px; height:8px;
+    background:var(--teal);
+    border-radius:50%;
+    transform:translateX(-50%);
+    box-shadow:0 0 8px 2px rgba(10,200,185,.9);
   }
   .wheel{
     width:100%;
@@ -205,18 +279,32 @@
     border:6px solid #1a2733;
     outline:2px solid var(--gold);
     outline-offset:-2px;
-    box-shadow:0 0 0 4px #070a10, inset 0 0 30px rgba(0,0,0,.5);
+    box-shadow:0 0 0 4px #070a10, inset 0 0 30px rgba(0,0,0,.55), 0 25px 60px -20px rgba(0,0,0,.8);
     transform:rotate(0deg);
+    z-index:2;
   }
   .wheel-hub{
     position:absolute;
     top:50%; left:50%;
-    width:44px; height:44px;
+    width:46px; height:46px;
     background:radial-gradient(circle at 35% 30%, #f0e6d2, var(--gold) 60%, #7a6534);
     border-radius:50%;
     transform:translate(-50%,-50%);
     z-index:4;
-    box-shadow:0 0 0 3px #070a10, 0 4px 10px rgba(0,0,0,.5);
+    animation:hubGlow 2.4s ease-in-out infinite;
+  }
+  .flash-ring{
+    position:absolute;
+    top:50%; left:50%;
+    width:100%; height:100%;
+    border-radius:50%;
+    border:4px solid var(--teal);
+    z-index:7;
+    pointer-events:none;
+    opacity:0;
+  }
+  .flash-ring.play{
+    animation:flashRing .9s ease-out;
   }
   .seg-label{
     position:absolute;
@@ -228,21 +316,45 @@
     align-items:center;
     pointer-events:none;
   }
+  .seg-label img{
+    width:18px; height:18px;
+    border-radius:50%;
+    margin-left:10px;
+    border:1px solid rgba(10,17,25,.6);
+    flex-shrink:0;
+    box-shadow:0 0 3px rgba(0,0,0,.4);
+  }
   .seg-label span{
     display:inline-block;
-    margin-left:16px;
+    margin-left:5px;
     font-family:'Cinzel',serif;
     font-weight:700;
-    font-size:10.5px;
+    font-size:10px;
     letter-spacing:.02em;
     color:#0a1119;
     white-space:nowrap;
-    max-width:100px;
+    max-width:90px;
     overflow:hidden;
     text-overflow:ellipsis;
   }
 
   .spin-btn{margin-top:22px;}
+
+  /* --- Konfeti --- */
+  .confetti-layer{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:50;
+    overflow:hidden;
+  }
+  .confetti-piece{
+    position:absolute;
+    top:40%; left:50%;
+    width:8px; height:8px;
+    opacity:0;
+    animation:confettiFall 1.4s ease-out forwards;
+  }
 
   /* --- Sonuc --- */
   .result-card{
@@ -269,13 +381,33 @@
   .pill.type-ad{border-color:var(--ad-color); color:var(--ad-color);}
   .pill.type-ap{border-color:var(--ap-color); color:var(--ap-color);}
   .pill.type-tank{border-color:var(--tank-color); color:var(--tank-color);}
+  .pill.tier-s{border-color:#ffd76a; color:#ffd76a;}
+  .pill.tier-a{border-color:var(--teal); color:var(--teal);}
+  .pill.tier-b{border-color:var(--text-dim); color:var(--text-dim);}
+  .portrait-wrap{
+    position:relative;
+    margin-top:8px;
+  }
+  .portrait-wrap::before{
+    content:"";
+    position:absolute;
+    inset:-14px;
+    border-radius:50%;
+    background:conic-gradient(from 0deg, var(--gold), var(--teal), var(--gold));
+    filter:blur(10px);
+    opacity:.6;
+    animation:haloPulse 2.6s ease-in-out infinite;
+    z-index:0;
+  }
   .champ-portrait{
+    position:relative;
+    z-index:1;
     width:140px; height:140px;
     border-radius:50%;
     border:3px solid var(--gold);
     object-fit:cover;
     box-shadow:0 0 0 6px #070a10, 0 20px 40px -15px rgba(0,0,0,.7);
-    margin-top:6px;
+    animation:portraitPop .55s cubic-bezier(.2,1.4,.4,1);
   }
   .champ-name{
     font-family:'Cinzel',serif;
@@ -284,6 +416,31 @@
     margin:4px 0 0;
   }
   .result-sub{font-size:13px; color:var(--text-dim);}
+  .tip-box{
+    width:100%;
+    margin-top:6px;
+    padding:14px 16px;
+    background:linear-gradient(180deg, rgba(10,200,185,.08), rgba(10,200,185,.02));
+    border:1px solid rgba(10,200,185,.35);
+    border-radius:10px;
+    text-align:left;
+  }
+  .tip-box .tip-title{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-family:'Cinzel',serif;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--teal);
+    margin-bottom:6px;
+  }
+  .tip-box .tip-text{
+    font-size:13px;
+    line-height:1.5;
+    color:var(--gold-bright);
+  }
   .result-actions{
     display:flex;
     gap:10px;
@@ -298,11 +455,14 @@
 </style>
 </head>
 <body>
+<div class="confetti-layer" id="confettiLayer"></div>
+
 
 <div class="stage">
   <div class="brand">
     <div class="eyebrow">Görev Çarkı</div>
     <h1>Şampiyon Çarkı</h1>
+    <div class="freshness-note" id="freshnessNote"></div>
   </div>
 
   <div class="panel" id="panel">
@@ -341,9 +501,12 @@
         <span class="step-name"><b id="champTag"></b></span>
       </div>
       <div class="wheel-wrap">
+        <div class="wheel-halo"></div>
+        <div class="wheel-deco-ring"></div>
         <div class="pointer"></div>
         <div class="wheel-hub"></div>
         <div class="wheel" id="champWheel"></div>
+        <div class="flash-ring" id="flashRing"></div>
       </div>
       <button class="btn spin-btn" id="btnSpinChamp">Çarkı Çevir</button>
       <button class="btn ghost" id="btnBackToSelect">Koridor / Rolü Değiştir</button>
@@ -355,10 +518,17 @@
         <div class="result-tag">
           <span class="pill lane" id="resLane"></span>
           <span class="pill" id="resType"></span>
+          <span class="pill" id="resTier"></span>
         </div>
-        <img class="champ-portrait" id="resImg" src="" alt="" />
+        <div class="portrait-wrap">
+          <img class="champ-portrait" id="resImg" src="" alt="" />
+        </div>
         <div class="champ-name" id="resChamp"></div>
         <div class="result-sub" id="resSub"></div>
+        <div class="tip-box">
+          <div class="tip-title">💡 İpucu &amp; Kombo</div>
+          <div class="tip-text" id="resTip"></div>
+        </div>
         <div class="result-actions">
           <button class="btn ghost" id="btnAgain">Tekrar Çevir</button>
           <button class="btn" id="btnNewPlayer">Sıradaki Kişi</button>
@@ -370,6 +540,7 @@
 </div>
 
 <script src="champions.js"></script>
+<script src="tips.js"></script>
 <script>
 (function(){
   const LANE_COLORS = { TOP:"#c8492f", JUNGLE:"#3fa657", MID:"#3fa7e0", ADC:"#e0a63f", SUPPORT:"#a63fe0" };
@@ -386,6 +557,41 @@
   function championImg(name){
     const id = toDdragonId(name);
     return `https://ddragon.leagueoflegends.com/cdn/${ddragonVersion}/img/champion/${id}.png`;
+  }
+
+  // ---------- Canli sampiyon havuzu (12 saatte bir Worker tarafindan guncellenir) ----------
+  // ACTIVE_POOL basta champions.js'teki sabit yedek listeyle baslar; /api/champions'tan
+  // gecerli veri gelirse onunla degistirilir. Belirli bir koridor/rol kombinasyonu
+  // canli veride bos gelirse (orn. worker henuz calismadi) o kombinasyon icin otomatik
+  // olarak yedek listeye duser - site hicbir zaman bos cark gostermez.
+  let ACTIVE_POOL = CHAMPION_POOL;
+  let poolUpdatedAt = null;
+
+  fetch("/api/champions")
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data && data.pool) {
+        ACTIVE_POOL = data.pool;
+        poolUpdatedAt = data.updatedAt;
+        updateFreshnessNote();
+      }
+    })
+    .catch(() => { /* canli veri yoksa sessizce yedek listede kal */ });
+
+  function getPool(lane, type){
+    const live = ACTIVE_POOL && ACTIVE_POOL[lane] && ACTIVE_POOL[lane][type];
+    if (live && live.length > 0) return live;
+    return CHAMPION_POOL[lane][type];
+  }
+
+  function updateFreshnessNote(){
+    const el = document.getElementById("freshnessNote");
+    if (!el || !poolUpdatedAt) return;
+    const d = new Date(poolUpdatedAt);
+    const hoursAgo = Math.max(0, Math.round((Date.now() - d.getTime()) / 3600000));
+    el.textContent = hoursAgo < 1
+      ? "Şampiyon listesi az önce güncellendi"
+      : `Şampiyon listesi ${hoursAgo} saat önce güncellendi`;
   }
 
   // ---------- Cark motoru (agirlikli - S/A/B tier'a gore degisken dilim boyutu) ----------
@@ -414,6 +620,11 @@
       const wrap = document.createElement("div");
       wrap.className = "seg-label";
       wrap.style.transform = `rotate(${s.mid}deg)`;
+      const icon = document.createElement("img");
+      icon.src = championImg(s.name);
+      icon.alt = "";
+      icon.loading = "lazy";
+      wrap.appendChild(icon);
       const span = document.createElement("span");
       span.textContent = s.name + (s.tier !== "S" ? ` (${s.tier})` : "");
       wrap.appendChild(span);
@@ -446,7 +657,44 @@
     el.dataset.rotation = newRotation;
     el.style.transition = "transform 3.6s cubic-bezier(0.12,0.67,0.1,1)";
     el.style.transform = `rotate(${newRotation}deg)`;
-    setTimeout(() => cb(winner), 3700);
+    setTimeout(() => {
+      playLandingEffects();
+      cb(winner);
+    }, 3700);
+  }
+
+  // ---------- Gorsel efektler: inis parlamasi + konfeti ----------
+  function playLandingEffects(){
+    const ring = document.getElementById("flashRing");
+    if(ring){
+      ring.classList.remove("play");
+      void ring.offsetWidth; // reflow - animasyonu yeniden tetikler
+      ring.classList.add("play");
+    }
+  }
+
+  const CONFETTI_COLORS = ["#c8aa6e","#0ac8b9","#e0563f","#3fa7e0","#ffd76a","#f0e6d2"];
+  function spawnConfetti(){
+    const layer = document.getElementById("confettiLayer");
+    if(!layer) return;
+    const count = 36;
+    for(let i=0;i<count;i++){
+      const piece = document.createElement("div");
+      piece.className = "confetti-piece";
+      const angle = Math.random()*Math.PI*2;
+      const dist = 120 + Math.random()*220;
+      const dx = Math.cos(angle)*dist;
+      const dy = Math.sin(angle)*dist - 60;
+      piece.style.setProperty("--dx", `${dx}px`);
+      piece.style.setProperty("--dy", `${dy}px`);
+      piece.style.setProperty("--rot", `${(Math.random()*720-360)}deg`);
+      piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      piece.style.width = piece.style.height = (5 + Math.random()*6) + "px";
+      piece.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+      piece.style.animationDelay = (Math.random()*0.15) + "s";
+      layer.appendChild(piece);
+      setTimeout(()=>piece.remove(), 1800);
+    }
   }
 
   function lighten(hex, pct){
@@ -536,7 +784,7 @@
 
   btnGoChamp.addEventListener("click", ()=>{
     document.getElementById("champTag").textContent = `${state.name} · ${state.lane} · ${state.type}`;
-    const pool = CHAMPION_POOL[state.lane][state.type];
+    const pool = getPool(state.lane, state.type);
     const weightedPool = buildWeightedPool(pool);
     const baseColor = LANE_COLORS[state.lane];
     buildWheel(document.getElementById("champWheel"), weightedPool, baseColor);
@@ -567,12 +815,21 @@
     const typeEl = document.getElementById("resType");
     typeEl.textContent = state.type;
     typeEl.className = "pill " + (state.type === "AD" ? "type-ad" : state.type === "AP" ? "type-ap" : "type-tank");
+    const tierEl = document.getElementById("resTier");
+    tierEl.textContent = state.championTier + " Tier";
+    tierEl.className = "pill " + (state.championTier === "S" ? "tier-s" : state.championTier === "A" ? "tier-a" : "tier-b");
     document.getElementById("resChamp").textContent = state.champion;
-    document.getElementById("resSub").textContent = `${state.name} bu turda ${state.champion} oynayacak. (${state.championTier} Tier)`;
+    document.getElementById("resSub").textContent = `${state.name} bu turda ${state.champion} oynayacak.`;
+    document.getElementById("resTip").textContent = getChampionTip(state.champion, state.type);
     const img = document.getElementById("resImg");
     img.src = championImg(state.champion);
     img.alt = state.champion;
+    // Portre "pop" animasyonunu her sonucta yeniden tetikle
+    img.classList.remove("champ-portrait");
+    void img.offsetWidth;
+    img.classList.add("champ-portrait");
     showScreen("result");
+    spawnConfetti();
   }
 
   document.getElementById("btnAgain").addEventListener("click", ()=>{
