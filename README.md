@@ -9,6 +9,12 @@
   geçmişi otomatik siler). *Şu an index.html bunu çağırmıyor — istersen tekrar bağlayabiliriz.*
 - **functions/api/champions.js**: Canlı (12 saatte bir güncellenen) şampiyon havuzunu KV'den
   okuyup siteye sunan Pages Function.
+- **functions/api/combo.js**: Sonuç ekranında gösterilen şampiyon kombosunu
+  mobalytics.gg/lol/champions/{slug}/combos sayfasından canlı çeken Pages Function.
+  Telif hakkı için sayfadaki yazılı açıklama cümleleri KOPYALANMAZ — sadece yetenek
+  ikonlarının sırası (Q → F → E → R gibi) ve zorluk etiketi çıkarılır, bu bir oyun
+  mekaniği notasyonudur. Sonuç 14 gün KV'de önbelleklenir (her çevirmede mobalytics'e
+  gidilmez).
 - **worker/updater.js**: AYRI bir Cloudflare Worker. Cron Trigger ile 12 saatte bir
   mobalytics.gg/lol/tier-list/high-elo sayfasını tarar, S/A/B tier şampiyonları çıkarır,
   kendi AD/AP/TANK katalogumuzla eşleştirir ve sonucu KV'ye yazar.
@@ -76,6 +82,19 @@ adresine girince JSON'da görürsün). Bu durumda `worker/updater.js` içindeki
 `CHAMPION_TYPE_LIST` dizisine `["YeniŞampiyon", "AD"]` gibi bir satır ekleyip Worker'ı
 yeniden deploy etmen yeterli — aynı satırı `champions.js`'teki yedek listeye de eklemen
 site tutarlılığı için iyi olur (zorunlu değil, sadece yedek senaryoda kullanılır).
+
+---
+
+## Kombo verisi (functions/api/combo.js) hakkında
+
+Sonuç ekranındaki "⚔️ Mobalytics Kombosu" kutusu, çıkan şampiyonun mobalytics
+kombo sayfasını KV binding'i olan aynı Pages projesi üzerinden anlık çeker — ekstra
+kurulum gerekmez, 2. adımdaki KV binding'i zaten yeterli.
+
+Bu da bir scraping işlemi olduğu için aynı kırılganlık uyarısı geçerli: mobalytics
+sayfa yapısını değiştirirse kombo kutusu sessizce boş kalır (site bozulmaz, sadece
+o kutu görünmez — statik ipucu metni her zaman gösterilmeye devam eder). Hiçbir
+kombo bulunamazsa `functions/api/combo.js` KV'yi bozmaz, önceki (varsa) önbelleği korur.
 
 ---
 

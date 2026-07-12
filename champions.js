@@ -139,10 +139,24 @@ const DDRAGON_ID_OVERRIDES = {
   "Twisted Fate": "TwistedFate",
   "Aurelion Sol": "AurelionSol",
   "Nunu & Willump": "Nunu",
-  "Renata Glasc": "Renata"
+  "Renata Glasc": "Renata",
+  "Wukong": "MonkeyKing"
 };
 
 function toDdragonId(name) {
   if (DDRAGON_ID_OVERRIDES[name]) return DDRAGON_ID_OVERRIDES[name];
   return name.replace(/[^a-zA-Z0-9]/g, "");
+}
+
+// Mobalytics.gg URL slug'i - Data Dragon ID'sinden FARKLI kurallar kullanir
+// (kucuk harf, Wukong->monkeyking, Nunu & Willump->nunu, Renata Glasc->renata).
+const MOBALYTICS_SLUG_OVERRIDES = {
+  "Wukong": "monkeyking",
+  "Nunu & Willump": "nunu",
+  "Renata Glasc": "renata"
+};
+
+function toMobalyticsSlug(name) {
+  if (MOBALYTICS_SLUG_OVERRIDES[name]) return MOBALYTICS_SLUG_OVERRIDES[name];
+  return name.toLowerCase().replace(/[^a-z0-9]/g, "");
 }

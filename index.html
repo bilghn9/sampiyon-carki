@@ -441,6 +441,80 @@
     line-height:1.5;
     color:var(--gold-bright);
   }
+  .combo-block{
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px dashed rgba(200,170,110,.25);
+  }
+  .combo-block .combo-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:8px;
+  }
+  .combo-block .combo-title{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-family:'Cinzel',serif;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+  .combo-diff{
+    font-size:10px;
+    padding:2px 8px;
+    border-radius:100px;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+  .combo-diff.easy{border-color:#4caf7d; color:#4caf7d;}
+  .combo-diff.average{border-color:#e0a63f; color:#e0a63f;}
+  .combo-diff.hard{border-color:var(--ad-color); color:var(--ad-color);}
+  .combo-chain{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:4px;
+  }
+  .combo-chain .combo-icon-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+  }
+  .combo-chain img{
+    width:30px; height:30px;
+    border-radius:6px;
+    border:1px solid var(--line);
+    object-fit:cover;
+  }
+  .combo-chain .combo-key{
+    font-size:9px;
+    color:var(--text-dim);
+    letter-spacing:.03em;
+  }
+  .combo-arrow{
+    color:var(--text-dim);
+    font-size:13px;
+    margin:0 1px;
+  }
+  .combo-source{
+    display:block;
+    margin-top:10px;
+    font-size:10.5px;
+    color:var(--text-dim);
+    text-decoration:none;
+  }
+  .combo-source:hover{ color:var(--teal); }
+  .combo-loading{
+    font-size:11px;
+    color:var(--text-dim);
+    font-style:italic;
+  }
   .result-actions{
     display:flex;
     gap:10px;
@@ -528,6 +602,7 @@
         <div class="tip-box">
           <div class="tip-title">💡 İpucu &amp; Kombo</div>
           <div class="tip-text" id="resTip"></div>
+          <div class="combo-block" id="comboBlock"></div>
         </div>
         <div class="result-actions">
           <button class="btn ghost" id="btnAgain">Tekrar Çevir</button>
@@ -830,6 +905,59 @@
     img.classList.add("champ-portrait");
     showScreen("result");
     spawnConfetti();
+    loadCombo(state.champion);
+  }
+
+  // ---------- Mobalytics'ten canli kombo (Q/W/E/R sirasi) cek ----------
+  const DIFFICULTY_TR = { Easy: "Kolay", Average: "Orta", Hard: "Zor" };
+  let comboRequestId = 0;
+
+  function loadCombo(championName){
+    const box = document.getElementById("comboBlock");
+    const myRequestId = ++comboRequestId;
+    box.innerHTML = '<div class="combo-loading">Mobalytics\'ten güncel kombo aranıyor...</div>';
+
+    fetch(`/api/combo?champion=${encodeURIComponent(championName)}`)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (myRequestId !== comboRequestId) return; // kullanici baska bir sampiyona gecti
+        if (!data || !data.combos || data.combos.length === 0) {
+          box.innerHTML = "";
+          return;
+        }
+        renderCombo(box, data.combos, championName);
+      })
+      .catch(() => {
+        if (myRequestId !== comboRequestId) return;
+        box.innerHTML = "";
+      });
+  }
+
+  function renderCombo(box, combos, championName){
+    // Featured varsa onu, yoksa ilkini goster
+    const combo = combos.find(c => c.featured) || combos[0];
+    const diffTr = DIFFICULTY_TR[combo.difficulty] || null;
+    const diffClass = combo.difficulty ? combo.difficulty.toLowerCase() : "";
+
+    const chainHtml = combo.icons.map((icon, i) => {
+      const arrow = i > 0 ? '<span class="combo-arrow">→</span>' : "";
+      const key = icon.key || "";
+      return `${arrow}<div class="combo-icon-wrap"><img src="${icon.src}" alt="${escapeHtml(icon.alt)}" loading="lazy" /><span class="combo-key">${key}</span></div>`;
+    }).join("");
+
+    const slug = toMobalyticsSlug(championName);
+    box.innerHTML = `
+      <div class="combo-header">
+        <div class="combo-title">⚔️ Mobalytics Kombosu</div>
+        ${diffTr ? `<span class="combo-diff ${diffClass}">${diffTr}</span>` : ""}
+      </div>
+      <div class="combo-chain">${chainHtml}</div>
+      <a class="combo-source" href="https://mobalytics.gg/lol/champions/${slug}/combos" target="_blank" rel="noopener">Videolu anlatım için Mobalytics'i aç ↗</a>
+    `;
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
   }
 
   document.getElementById("btnAgain").addEventListener("click", ()=>{
