@@ -463,44 +463,65 @@
     color:var(--gold);
   }
   .combo-diff{
-    font-size:10px;
-    padding:2px 8px;
+    font-size:9.5px;
+    padding:2px 7px;
     border-radius:100px;
     border:1px solid var(--line);
     color:var(--text-dim);
     text-transform:uppercase;
     letter-spacing:.05em;
+    flex-shrink:0;
+    white-space:nowrap;
   }
   .combo-diff.easy{border-color:#4caf7d; color:#4caf7d;}
   .combo-diff.average{border-color:#e0a63f; color:#e0a63f;}
   .combo-diff.hard{border-color:var(--ad-color); color:var(--ad-color);}
-  .combo-chain{
-    display:flex;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:4px;
+  .combo-diff.severe{border-color:#c23f3f; color:#ff6b6b; background:rgba(194,63,63,.12);}
+  .combo-count{
+    font-size:10px;
+    color:var(--text-dim);
   }
-  .combo-chain .combo-icon-wrap{
+  .combo-list{
     display:flex;
     flex-direction:column;
-    align-items:center;
-    gap:2px;
+    gap:6px;
+    max-height:260px;
+    overflow-y:auto;
+    padding-right:4px;
   }
-  .combo-chain img{
-    width:30px; height:30px;
-    border-radius:6px;
+  .combo-row{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    padding:7px 9px;
+    background:#0a1119;
     border:1px solid var(--line);
-    object-fit:cover;
+    border-radius:8px;
   }
-  .combo-chain .combo-key{
-    font-size:9px;
-    color:var(--text-dim);
+  .combo-row.featured{
+    border-color:var(--gold);
+    background:linear-gradient(180deg, rgba(200,170,110,.10), rgba(200,170,110,.02));
+  }
+  .combo-row .combo-star{
+    color:var(--gold);
+    font-size:11px;
+    flex-shrink:0;
+  }
+  .combo-seq{
+    font-family:'Cinzel',serif;
+    font-size:12.5px;
+    font-weight:600;
     letter-spacing:.03em;
+    color:var(--gold-bright);
+    line-height:1.5;
+    word-break:break-word;
   }
-  .combo-arrow{
+  .combo-seq .k{
+    color:var(--teal);
+  }
+  .combo-seq .sep{
     color:var(--text-dim);
-    font-size:13px;
-    margin:0 1px;
+    margin:0 2px;
   }
   .combo-source{
     display:block;
@@ -909,13 +930,13 @@
   }
 
   // ---------- Mobalytics'ten canli kombo (Q/W/E/R sirasi) cek ----------
-  const DIFFICULTY_TR = { Easy: "Kolay", Average: "Orta", Hard: "Zor" };
+  const DIFFICULTY_TR = { Easy: "Kolay", Average: "Orta", Hard: "Zor", Severe: "Aşırı Zor" };
   let comboRequestId = 0;
 
   function loadCombo(championName){
     const box = document.getElementById("comboBlock");
     const myRequestId = ++comboRequestId;
-    box.innerHTML = '<div class="combo-loading">Mobalytics\'ten güncel kombo aranıyor...</div>';
+    box.innerHTML = '<div class="combo-loading">Mobalytics\'ten tüm kombolar aranıyor...</div>';
 
     fetch(`/api/combo?champion=${encodeURIComponent(championName)}`)
       .then(r => r.ok ? r.json() : null)
@@ -934,24 +955,26 @@
   }
 
   function renderCombo(box, combos, championName){
-    // Featured varsa onu, yoksa ilkini goster
-    const combo = combos.find(c => c.featured) || combos[0];
-    const diffTr = DIFFICULTY_TR[combo.difficulty] || null;
-    const diffClass = combo.difficulty ? combo.difficulty.toLowerCase() : "";
-
-    const chainHtml = combo.icons.map((icon, i) => {
-      const arrow = i > 0 ? '<span class="combo-arrow">→</span>' : "";
-      const key = icon.key || "";
-      return `${arrow}<div class="combo-icon-wrap"><img src="${icon.src}" alt="${escapeHtml(icon.alt)}" loading="lazy" /><span class="combo-key">${key}</span></div>`;
+    // combos, API'den zaten kolaydan zora (Easy -> Average -> Hard -> Severe) sirali gelir.
+    const rowsHtml = combos.map(combo => {
+      const diffTr = DIFFICULTY_TR[combo.difficulty] || "?";
+      const diffClass = combo.difficulty ? combo.difficulty.toLowerCase() : "";
+      const seqHtml = combo.icons.map((icon, i) => {
+        const sep = i > 0 ? '<span class="sep">›</span>' : "";
+        const key = icon.key || "?";
+        return `${sep}<span class="k">${escapeHtml(key)}</span>`;
+      }).join("");
+      const star = combo.featured ? '<span class="combo-star" title="Öne çıkan kombo">★</span>' : "";
+      return `<div class="combo-row${combo.featured ? " featured" : ""}">${star}<div class="combo-seq"><span class="combo-diff ${diffClass}">${diffTr}</span> &nbsp;${seqHtml}</div></div>`;
     }).join("");
 
     const slug = toMobalyticsSlug(championName);
     box.innerHTML = `
       <div class="combo-header">
-        <div class="combo-title">⚔️ Mobalytics Kombosu</div>
-        ${diffTr ? `<span class="combo-diff ${diffClass}">${diffTr}</span>` : ""}
+        <div class="combo-title">⚔️ Tüm Kombolar</div>
+        <span class="combo-count">${combos.length} kombo · kolaydan zora</span>
       </div>
-      <div class="combo-chain">${chainHtml}</div>
+      <div class="combo-list">${rowsHtml}</div>
       <a class="combo-source" href="https://mobalytics.gg/lol/champions/${slug}/combos" target="_blank" rel="noopener">Videolu anlatım için Mobalytics'i aç ↗</a>
     `;
   }

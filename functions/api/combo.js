@@ -54,6 +54,8 @@ function extractIcons(segmentHtml) {
   return icons;
 }
 
+const DIFFICULTY_ORDER = { Easy: 1, Average: 2, Hard: 3, Severe: 4 };
+
 function parseCombos(html) {
   // Her kombo blogu, sayfada art arda IKI "video play" ikonuyla basliyor - bunu
   // ayirici (delimiter) olarak kullaniyoruz.
@@ -66,18 +68,26 @@ function parseCombos(html) {
     const moreInfoIdx = block.search(/more info/i);
     if (moreInfoIdx !== -1) block = block.slice(0, moreInfoIdx);
 
+    // "Zed related champions" gibi sayfa sonu bolumune sarkmayi onle
+    const relatedIdx = block.search(/related champions/i);
+    if (relatedIdx !== -1) block = block.slice(0, relatedIdx);
+
     const icons = extractIcons(block);
     if (icons.length < 2) continue; // anlamli bir zincir degil, atla
 
     const featured = /\bfeatured\b/i.test(block);
     let difficulty = null;
-    const diffMatch = block.match(/\b(Easy|Average|Hard)\b/i);
-    if (diffMatch) difficulty = diffMatch[1];
+    const diffMatch = block.match(/\b(Easy|Average|Hard|Severe)\b/i);
+    if (diffMatch) {
+      difficulty = diffMatch[1].charAt(0).toUpperCase() + diffMatch[1].slice(1).toLowerCase();
+    }
 
-    combos.push({ icons: icons.slice(0, 8), featured, difficulty });
-
-    if (combos.length >= 6) break; // yeterince topladik
+    combos.push({ icons, featured, difficulty });
   }
+
+  // Kolaydan zora sirala (Easy -> Average -> Hard -> Severe); zorluk bilinmiyorsa sona at
+  combos.sort((a, b) => (DIFFICULTY_ORDER[a.difficulty] || 99) - (DIFFICULTY_ORDER[b.difficulty] || 99));
+
   return combos;
 }
 

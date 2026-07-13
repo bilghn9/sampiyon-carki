@@ -9,10 +9,11 @@
   geçmişi otomatik siler). *Şu an index.html bunu çağırmıyor — istersen tekrar bağlayabiliriz.*
 - **functions/api/champions.js**: Canlı (12 saatte bir güncellenen) şampiyon havuzunu KV'den
   okuyup siteye sunan Pages Function.
-- **functions/api/combo.js**: Sonuç ekranında gösterilen şampiyon kombosunu
+- **functions/api/combo.js**: Sonuç ekranında gösterilen TÜM şampiyon kombolarını
   mobalytics.gg/lol/champions/{slug}/combos sayfasından canlı çeken Pages Function.
+  Kolaydan zora sıralı (Easy → Average → Hard → Severe), örn. "Kolay: W › E › Q".
   Telif hakkı için sayfadaki yazılı açıklama cümleleri KOPYALANMAZ — sadece yetenek
-  ikonlarının sırası (Q → F → E → R gibi) ve zorluk etiketi çıkarılır, bu bir oyun
+  sırası (tuş etiketleri: Q/W/E/R/F/AA) ve zorluk etiketi çıkarılır, bu bir oyun
   mekaniği notasyonudur. Sonuç 14 gün KV'de önbelleklenir (her çevirmede mobalytics'e
   gidilmez).
 - **worker/updater.js**: AYRI bir Cloudflare Worker. Cron Trigger ile 12 saatte bir
